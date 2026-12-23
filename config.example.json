@@ -2,9 +2,12 @@
   "language": "en",
   "disk_volume": "/Volumes/Backup",
   "dest_folder": "MacBackup",
-  "due_days": 7,
-  "reminder_grace_days": 3,
+  "due_days": 1,
+  "reminder_grace_days": 1,
   "reminder_every_hours": 24,
+  "report_every_days": 7,
+  "pace": "auto",
+  "pace_battery_pause_below": 50,
   "home_skip": [],
   "documents_skip": ["Movies"],
   "split_dirs": [],
@@ -16,5 +19,8 @@
   "secret_extra_paths": [],
   "keychain_export_regex": "",
   "app_data_folders": ["Obsidian", "Transmission"],
-  "video_skip_mb": 20
+  "video_skip_mb": 20,
+  "big_file_gb": 1,
+  "big_file_days": 3,
+  "recheck_days": 30
 }

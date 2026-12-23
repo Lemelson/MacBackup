@@ -111,6 +111,18 @@ enum Fmt {
         }
     }
 
+    /// How fast the backup works right now, and why: "Тихо: работают другие программы".
+    static func pace(_ s: Status) -> (text: String, symbol: String)? {
+        let name: String, symbol: String
+        switch s.pace {
+        case "fast": (name, symbol) = (tr("Fast", "Быстро"), "hare")
+        case "quiet": (name, symbol) = (tr("Quiet", "Тихо"), "tortoise")
+        case "pause": (name, symbol) = (tr("Paused", "Пауза"), "pause.circle")
+        default: return nil
+        }
+        return (s.paceReason.map { "\(name). \($0)" } ?? name, symbol)
+    }
+
     static func mode(_ m: String?) -> String {
         switch m {
         case "auto": tr("automatic", "авто")

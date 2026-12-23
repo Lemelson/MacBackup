@@ -15,7 +15,7 @@ enum Entry {
         if let i = args.firstIndex(of: "--notify") {
             let title = args.count > i + 1 ? args[i + 1] : "MacBackup"
             let body = args.count > i + 2 ? args[i + 2] : ""
-            exit(Notifier.post(title: title, body: body))
+            exit(Notifier.post(title: title, body: body, sound: args.contains("--sound")))
         }
         MacBackupApp.main()
     }
@@ -114,6 +114,7 @@ struct MenuContent: View {
         case .running:
             Text(tr("Backing up: ", "Делаю копию: ") + Fmt.percent(model.progress))
             if let eta = Fmt.eta(model.status?.etaSeconds) { Text(eta) }
+            if let s = model.status, let p = Fmt.pace(s) { Text(p.text) }
         case .verifying:
             Text(tr("Verifying archives: ", "Проверяю архивы: ") + Fmt.percent(model.progress))
         case .interrupted:

@@ -40,7 +40,7 @@
     "url": "https://lemelson.github.io/MacBackup/",
     "codeRepository": "https://github.com/Lemelson/MacBackup",
     "downloadUrl": "https://github.com/Lemelson/MacBackup/releases/latest",
-    "softwareVersion": "1.0.1",
+    "softwareVersion": "1.2.0",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "macOS 14+",
     "license": "https://opensource.org/licenses/MIT",
@@ -597,7 +597,7 @@
       </nav>
       <div class="nav-actions">
         <a class="btn btn-ghost btn-sm" href="https://github.com/Lemelson/MacBackup">GitHub</a>
-        <a class="btn btn-primary btn-sm" href="https://github.com/Lemelson/MacBackup/releases/latest">Download v1.0.1</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/Lemelson/MacBackup/releases/latest">Download v1.2.0</a>
       </div>
     </div>
   </header>
@@ -613,7 +613,7 @@
             If your laptop dies today, what actually hurts to lose? <strong>SSH keys, <code>.env</code> secrets, months of Claude Code &amp; Codex sessions, and unpushed Git work.</strong> MacBackup archives just what matters — compressed with <code>zstd</code>, SHA-256 verified byte by byte, and restorable on any Mac with built-in <code>tar</code>.
           </p>
           <div class="hero-cta">
-            <a class="btn btn-primary" href="https://github.com/Lemelson/MacBackup/releases/latest">↓ Download for macOS (v1.0.1)</a>
+            <a class="btn btn-primary" href="https://github.com/Lemelson/MacBackup/releases/latest">↓ Download for macOS (v1.2.0)</a>
             <a class="btn btn-ghost" href="https://github.com/Lemelson/MacBackup">View on GitHub</a>
           </div>
           <p class="hero-note">
@@ -628,7 +628,7 @@
           </div>
           <div class="metric">
             <div class="metric-val">SHA-256 verified</div>
-            <div class="metric-label">Every archive decompressed &amp; re-hashed after write</div>
+            <div class="metric-label">Every archive decompressed &amp; re-hashed after write, and again about once a month</div>
           </div>
           <div class="metric">
             <div class="metric-val">Built-in <code>tar</code></div>
@@ -689,7 +689,7 @@
           <article class="card">
             <span class="badge">AI Sessions</span>
             <h3>Claude Code, Codex &amp; Cursor</h3>
-            <p>Splits Codex sessions by month and Claude Code chats per project, keeping skills, memory, settings, and transcripts intact without re-packing gigabytes each week.</p>
+            <p>Splits Codex sessions by month and Claude Code chats per project, keeping skills, memory, settings, and transcripts intact without re-packing gigabytes every day.</p>
           </article>
           <article class="card">
             <span class="badge badge-green">Integrity</span>
@@ -709,7 +709,7 @@
           <article class="card">
             <span class="badge">Resilient</span>
             <h3>Unplug mid-run without corruption</h3>
-            <p>Pull the SSD cable at any moment: MacBackup pauses calmly, cleans up the half-written archive next time you plug in, and resumes from the remaining parts.</p>
+            <p>Loose cable? MacBackup waits for the drive and goes on from the same byte. Unplugged for good? It pauses, and resumes the next time you plug in.</p>
           </article>
           <article class="card">
             <span class="badge badge-green">Agent-friendly</span>
@@ -757,12 +757,12 @@
               </tr>
               <tr>
                 <td><strong>Restore any single project</strong></td>
-                <td class="hl"><strong>One <code>tar</code> command</strong> on any Mac (portable <code>zstd</code> included on drive)</td>
+                <td class="hl"><strong>One command</strong> on any Mac (restore script and portable <code>zstd</code> are on the drive)</td>
                 <td>Migration Assistant / Time Machine browser</td>
               </tr>
               <tr>
                 <td><strong>Proof the copy is intact</strong></td>
-                <td class="hl"><span class="pill-ok">SHA-256 re-hashed every run</span></td>
+                <td class="hl"><span class="pill-ok">SHA-256 of every file after writing, then monthly</span></td>
                 <td>Trust</td>
               </tr>
               <tr>
@@ -785,9 +785,9 @@
       <div class="wrap">
         <div class="section-head">
           <div class="section-kicker">How It Works</div>
-          <h2>Fast zstd -9 compression, calm weekly scheduling, zero-dependency restore</h2>
+          <h2>Daily backups that write only what changed, zero-dependency restore</h2>
           <p class="section-lead">
-            First run takes about an hour; weekly incremental runs finish in minutes because unchanged folders are skipped via file-tree fingerprinting.
+            The first run takes about an hour. After that unchanged folders are skipped, and a changed one gets a small second archive with only what is new, edited or deleted: a 6 GB project with one edited file costs kilobytes. Never more than two archives per folder, so there is no long chain to break.
           </p>
         </div>
 
@@ -826,15 +826,14 @@
                 <button class="copy-btn" type="button" id="copy-restore">Copy</button>
               </div>
               <pre id="restore-code"><span class="c-cmd">cd</span> /Volumes/&lt;YourDisk&gt;/MacBackup
-<span class="c-cmd">export</span> PATH="$PWD/tools:$PATH"
 
 <span class="c-dim"># 1. Restore SSH keys &amp; secrets first</span>
-<span class="c-cmd">for</span> a in archives/keys/*.tar.zst; do tar -xf "$a" -C ~; done
+<span class="c-cmd">bash</span> restore.sh keys
 chmod 700 ~/.ssh &amp;&amp; chmod 600 ~/.ssh/*
 
 <span class="c-dim"># 2. Restore a single project — or everything</span>
-<span class="c-cmd">find</span> archives -name '*.tar.zst' -print0 \
-  | xargs -0 -n1 tar -C ~ -xf</pre>
+<span class="c-cmd">bash</span> restore.sh projects/my-app
+<span class="c-cmd">bash</span> restore.sh all</pre>
             </div>
           </div>
         </div>
@@ -850,7 +849,7 @@ chmod 700 ~/.ssh &amp;&amp; chmod 600 ~/.ssh/*
         </div>
         <div class="foot-links">
           <a href="https://github.com/Lemelson/MacBackup">GitHub</a>
-          <a href="https://github.com/Lemelson/MacBackup/releases/latest">Releases (v1.0.1)</a>
+          <a href="https://github.com/Lemelson/MacBackup/releases/latest">Releases (v1.2.0)</a>
           <a href="https://github.com/Lemelson/MacBackup/blob/main/engine/DISK-README.md">Disk README</a>
           <a href="https://github.com/Lemelson/MacBackup/blob/main/engine/DISK-AGENTS.md">Disk AGENTS.md</a>
         </div>

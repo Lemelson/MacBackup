@@ -1,30 +1,27 @@
-// Renders the app icon (SF Symbol on a gradient) into an .iconset folder. Usage: swift make_icon.swift <out.iconset>
+// Turns square artwork into the app icon (.iconset folder): rounded macOS tile, thin light edge, soft shadow.
+// Usage: swift make_icon.swift <artwork.png> <out.iconset>
 import AppKit
+import SwiftUI
 
-let out = CommandLine.arguments[1]
-try? FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
+let art = NSImage(contentsOfFile: CommandLine.arguments[1])!.cgImage(forProposedRect: nil, context: nil, hints: nil)!
+let out = CommandLine.arguments[2]
+try! FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
 
 func render(_ px: Int) -> Data {
-    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8,
-                               samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-                               colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-    NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-    let s = CGFloat(px)
-    let inset = s * 0.1
-    let rect = NSRect(x: inset, y: inset, width: s - 2 * inset, height: s - 2 * inset)
-    let path = NSBezierPath(roundedRect: rect, xRadius: rect.width * 0.225, yRadius: rect.width * 0.225)
-    NSGradient(starting: NSColor(red: 0.20, green: 0.55, blue: 0.95, alpha: 1),
-               ending: NSColor(red: 0.10, green: 0.30, blue: 0.70, alpha: 1))!.draw(in: path, angle: -90)
-    let cfg = NSImage.SymbolConfiguration(pointSize: s * 0.42, weight: .semibold)
-        .applying(.init(paletteColors: [.white]))
-    if let sym = NSImage(systemSymbolName: "externaldrive.fill.badge.timemachine", accessibilityDescription: nil)?
-        .withSymbolConfiguration(cfg) {
-        let sz = sym.size
-        sym.draw(in: NSRect(x: (s - sz.width) / 2, y: (s - sz.height) / 2, width: sz.width, height: sz.height))
-    }
-    NSGraphicsContext.restoreGraphicsState()
-    return rep.representation(using: .png, properties: [:])!
+    let c = CGContext(data: nil, width: px, height: px, bitsPerComponent: 8, bytesPerRow: 0,
+                      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    c.interpolationQuality = .high
+    let k = CGFloat(px) / 1024      // Apple's grid: an 824 px tile on a 1024 px canvas
+    let tile = CGRect(x: 100 * k, y: 100 * k, width: 824 * k, height: 824 * k)
+    let shape = RoundedRectangle(cornerRadius: 185.4 * k, style: .continuous).path(in: tile).cgPath
+    c.saveGState()
+    c.setShadow(offset: CGSize(width: 0, height: -10 * k), blur: 20 * k, color: CGColor(gray: 0, alpha: 0.3))
+    c.addPath(shape); c.setFillColor(CGColor(gray: 0.2, alpha: 1)); c.fillPath()
+    c.restoreGState()
+    c.addPath(shape); c.clip()
+    c.draw(art, in: tile)
+    c.addPath(shape); c.setStrokeColor(CGColor(gray: 1, alpha: 0.18)); c.setLineWidth(4 * k); c.strokePath()
+    return NSBitmapImageRep(cgImage: c.makeImage()!).representation(using: .png, properties: [:])!
 }
 
 for base in [16, 32, 128, 256, 512] {

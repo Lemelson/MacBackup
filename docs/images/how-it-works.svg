@@ -7,7 +7,7 @@
     </marker>
   </defs>
   <text x="32" y="44" fill="#f8fafc" font-size="22" font-weight="600">How one backup run works</text>
-  <text x="32" y="70" fill="#94a3b8" font-size="14">Every part of your Mac is its own archive. Only parts that changed are rewritten — and every archive is checked byte by byte.</text>
+  <text x="32" y="70" fill="#94a3b8" font-size="14">Every part of your Mac is its own archive. Only what changed is written, and every archive is checked byte by byte.</text>
 
   <!-- Mac -->
   <rect x="32" y="110" width="170" height="230" rx="14" fill="#1e293b" stroke="#334155"/>
@@ -43,7 +43,7 @@
   <text x="578" y="215" fill="#94a3b8" font-size="12.5">yes</text>
   <rect x="616" y="170" width="140" height="110" rx="14" fill="#1e293b" stroke="#334155"/>
   <text x="686" y="200" fill="#f8fafc" font-size="16" font-weight="600" text-anchor="middle">2. Compress</text>
-  <text x="686" y="224" fill="#cbd5e1" font-size="12.5" text-anchor="middle">tar + zstd -9</text>
+  <text x="686" y="224" fill="#cbd5e1" font-size="12.5" text-anchor="middle">only changes, zstd -9</text>
   <text x="686" y="242" fill="#cbd5e1" font-size="12.5" text-anchor="middle">live SQLite snapshot</text>
   <text x="686" y="264" fill="#64748b" font-size="12" text-anchor="middle">~400 MB/s</text>
 

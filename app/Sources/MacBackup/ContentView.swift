@@ -239,6 +239,9 @@ struct ProgressCard: View {
             if let m = s.message {
                 Text(m).font(.callout).foregroundStyle(.secondary).lineLimit(2)
             }
+            if let p = Fmt.pace(s) {
+                Label(p.text, systemImage: p.symbol).font(.callout).foregroundStyle(.secondary).lineLimit(2)
+            }
         }
         .padding(16)
         .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))

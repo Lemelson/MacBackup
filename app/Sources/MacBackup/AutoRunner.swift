@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import os
 import UserNotifications
 
 /// `MacBackup --auto`: no window, no menu bar item. Runs `macbackup.py auto` as our child process
@@ -45,14 +46,17 @@ nonisolated enum AutoRunner {
     }
 }
 
-/// `MacBackup --notify "<title>" "<body>"`: posts a notification as MacBackup.app (with its icon) and exits.
+/// `MacBackup --notify "<title>" "<body>" [--sound]`: posts a notification as MacBackup.app (with its icon) and exits.
+/// A new one replaces the previous one, so Notification Center never piles them up.
+/// Exit code 0 only when macOS accepted it and notifications are allowed; otherwise the engine falls back to osascript.
 nonisolated enum Notifier {
-    static func post(title: String, body: String) -> Int32 {
+    static func post(title: String, body: String, sound: Bool) -> Int32 {
         guard Bundle.main.bundleIdentifier != nil else {
             FileHandle.standardError.write(Data("--notify only works from inside MacBackup.app\n".utf8))
             return 1
         }
         let done = DispatchSemaphore(value: 0)
+        let delivered = OSAllocatedUnfairLock(initialState: false)
         Task.detached {
             let center = UNUserNotificationCenter.current()
             var status = await center.notificationSettings().authorizationStatus
@@ -66,16 +70,18 @@ nonisolated enum Notifier {
             let content = UNMutableNotificationContent()
             content.title = title
             content.body = body
-            content.sound = .default
+            if sound { content.sound = .default }
             do {
-                try await center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+                try await center.add(UNNotificationRequest(identifier: "macbackup.status", content: content, trigger: nil))
+                let ok = status == .authorized || status == .provisional
+                delivered.withLock { $0 = ok }
             } catch {
                 FileHandle.standardError.write(Data("notification failed: \(error.localizedDescription)\n".utf8))
             }
             done.signal()
         }
-        _ = done.wait(timeout: .now() + 3)
+        _ = done.wait(timeout: .now() + 10)   // the first time macOS asks the person for permission
         Thread.sleep(forTimeInterval: 0.3)
-        return 0
+        return delivered.withLock { $0 } ? 0 : 1
     }
 }

@@ -52,6 +52,8 @@ nonisolated struct Status: Sendable, Equatable {
     var etaSeconds: Double?
     var lastSuccessAt: Date?
     var message: String?
+    var pace: String?            // fast, quiet, pause
+    var paceReason: String?      // already in the person's language
     var pid: Int32?
 
     var isBusyState: Bool { state == "running" || state == "verifying" }

@@ -81,6 +81,8 @@ nonisolated enum Loader {
         s.etaSeconds = j.num("eta_seconds")
         s.lastSuccessAt = j.date("last_success_at")
         s.message = j.str("message")
+        s.pace = j.str("pace")
+        s.paceReason = j.str("pace_reason")
         s.pid = j.int("pid").map { Int32(clamping: $0) }
         return s
     }

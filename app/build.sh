@@ -7,13 +7,17 @@ APP="$HOME/Applications/MacBackup.app"
 ENGINE="../engine/macbackup.py"
 BUNDLE_ID="${BUNDLE_ID:-app.macbackup.MacBackup}"   # override if you fork
 
+# Command Line Tools without Xcode lack the SwiftUI macro plugin that the macOS 27 SDK needs; build with the 26 SDK then.
+if [ -z "${SDKROOT:-}" ] && [[ "$(xcode-select -p)" == *CommandLineTools* ]] && [ -d /Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk ]; then
+  export SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.sdk
+fi
 swift build -c release --arch arm64
 BIN="$(swift build -c release --arch arm64 --show-bin-path)/MacBackup"
 
-if [ ! -f build/AppIcon.icns ]; then
+if [ -f AppIcon.png ] && { [ ! -f build/AppIcon.icns ] || [ AppIcon.png -nt build/AppIcon.icns ]; }; then
   mkdir -p build
   rm -rf build/AppIcon.iconset
-  swift make_icon.swift build/AppIcon.iconset
+  swift make_icon.swift AppIcon.png build/AppIcon.iconset
   iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns
 fi
 
@@ -28,9 +32,10 @@ mkdir -p "$HOME/Applications"
 STAGE="$(mktemp -d)/MacBackup.app"
 mkdir -p "$STAGE/Contents/MacOS" "$STAGE/Contents/Resources/engine" "$STAGE/Contents/Resources/en.lproj" "$STAGE/Contents/Resources/ru.lproj"
 cp "$BIN" "$STAGE/Contents/MacOS/MacBackup"
+strip -S "$STAGE/Contents/MacOS/MacBackup"      # debug symbols hold the path of this folder, your user name included
 cp build/AppIcon.icns "$STAGE/Contents/Resources/AppIcon.icns"
 if [ -f "$ENGINE" ]; then
-  cp "$ENGINE" "$STAGE/Contents/Resources/engine/macbackup.py"
+  cp "$ENGINE" ../engine/restore.sh ../engine/DISK-*.md "$STAGE/Contents/Resources/engine/"      # all of them go to the backup disk
 else
   echo "warning: $ENGINE not found, the app will report a missing engine" >&2
 fi
@@ -49,8 +54,8 @@ cat > "$STAGE/Contents/Info.plist" <<'PLIST'
   <key>CFBundleDisplayName</key><string>MacBackup</string>
   <key>CFBundleExecutable</key><string>MacBackup</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.0.1</string>
-  <key>CFBundleVersion</key><string>2</string>
+  <key>CFBundleShortVersionString</key><string>1.2.0</string>
+  <key>CFBundleVersion</key><string>4</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>ru</string></array>
